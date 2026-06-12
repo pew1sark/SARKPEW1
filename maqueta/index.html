@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SARK · PEW1 — Maqueta de mejoras</title>
+<style>
+/* ============================================================
+   PALETA — al portar al tema Shopify, sustituir estos valores
+   por los colores actuales de la tienda (settings_data.json).
+   Todo el diseño consume únicamente estas variables.
+   ============================================================ */
+:root{
+  --bg:        #faf9f6;   /* fondo general            */
+  --surface:   #ffffff;   /* superficies elevadas     */
+  --ink:       #141414;   /* texto principal          */
+  --ink-soft:  #6f6c66;   /* texto secundario         */
+  --accent:    #e8442e;   /* color de marca / acento  */
+  --line:      #e8e5df;   /* líneas divisorias        */
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+img{display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
+
+/* ===================== HEADER con PEW1 ===================== */
+header{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  max-width:1280px;margin:0 auto;padding:0 24px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+}
+.logo{display:flex;align-items:baseline;gap:10px;font-weight:800;font-size:22px;letter-spacing:.04em}
+.logo .mark{font-style:normal}
+/* «PEW1» junto al logo principal */
+.logo .pew1{
+  font-size:13px;font-weight:700;letter-spacing:.28em;
+  color:var(--accent);
+  padding-left:10px;border-left:2px solid var(--accent);
+  transform:translateY(-1px);
+}
+nav.main{display:flex;gap:28px;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+nav.main a{opacity:.75;transition:opacity .2s}
+nav.main a:hover{opacity:1}
+.header-icons{display:flex;gap:18px;font-size:18px}
+@media(max-width:720px){nav.main{display:none}}
+
+/* ===================== Navegación de la demo ===================== */
+.demo-nav{
+  max-width:1280px;margin:28px auto 0;padding:0 24px;
+  display:flex;gap:8px;flex-wrap:wrap;
+}
+.demo-nav button{
+  padding:10px 18px;border:1px solid var(--line);border-radius:999px;
+  font-size:13px;letter-spacing:.04em;color:var(--ink-soft);
+  background:var(--surface);transition:all .2s;
+}
+.demo-nav button.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:none;max-width:1280px;margin:0 auto;padding:40px 24px 80px}
+.panel.active{display:block}
+.panel h2{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:6px}
+.panel .sub{color:var(--ink-soft);font-size:15px;max-width:640px;line-height:1.55;margin-bottom:32px}
+.tag-idea{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:10px;
+}
+
+/* ===================== Tarjetas de producto limpias ===================== */
+.toggle-row{display:flex;align-items:center;gap:12px;margin-bottom:28px;font-size:14px;color:var(--ink-soft)}
+.switch{position:relative;width:46px;height:26px;border-radius:999px;background:var(--line);transition:background .2s;flex:none}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .2s;
+}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(20px)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:32px 24px}
+.card{cursor:pointer}
+.card-media{
+  aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden;
+  background:transparent;border:none;box-shadow:none;border-radius:0;
+  transition:all .25s;
+}
+/* ✔ NUEVO: la imagen completa, sin recortes, sin marco, sin sombra */
+.card-media img{
+  max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
+  transition:transform .35s ease;
+}
+.card:hover .card-media img{transform:scale(1.025)}
+/* ✘ ANTES (estilo actual, activable con el interruptor): marco + sombra + recorte */
+.grid.old-style .card-media{
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 10px 28px rgba(0,0,0,.16);
+}
+.grid.old-style .card-media img{width:100%;height:100%;object-fit:cover}
+.card-info{padding-top:14px}
+.card-title{font-size:15px;font-weight:600;letter-spacing:.01em}
+.card-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+.card-price{font-size:14px;color:var(--ink-soft)}
+.badge{
+  font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);
+}
+.card-title{position:relative;display:inline-block}
+.card-title::after{
+  content:"";position:absolute;left:0;bottom:-3px;width:0;height:2px;
+  background:var(--accent);transition:width .25s;
+}
+.card:hover .card-title::after{width:100%}
+
+/* ===================== Visor 3D ===================== */
+.product-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:start}
+@media(max-width:900px){.product-layout{grid-template-columns:1fr;gap:36px}}
+
+.stage{
+  aspect-ratio:1/1;display:grid;place-items:center;
+  perspective:1200px;touch-action:none;cursor:grab;user-select:none;
+  position:relative;overflow:visible;
+}
+.stage:active{cursor:grabbing}
+.stage .floor-shadow{
+  position:absolute;bottom:6%;left:50%;width:55%;height:24px;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.28), transparent 70%);
+  transform:translateX(-50%);filter:blur(6px);pointer-events:none;
+  transition:transform .1s, opacity .1s;
+}
+.art3d{
+  position:relative;transform-style:preserve-3d;
+  width:min(62%,420px);
+  transition:none;will-change:transform;
+}
+.art3d .face{position:relative;transform:translateZ(11px)}
+.art3d .face img{width:100%;height:auto}
+/* cantos del lienzo (profundidad del bastidor) */
+.art3d .edge{position:absolute;background:#d8d4cc}
+.art3d .edge.l{left:0;top:0;bottom:0;width:22px;transform-origin:left center;transform:rotateY(-90deg);background:#cfcbc2}
+.art3d .edge.r{right:0;top:0;bottom:0;width:22px;transform-origin:right center;transform:rotateY(90deg);background:#cfcbc2}
+.art3d .edge.t{left:0;right:0;top:0;height:22px;transform-origin:center top;transform:rotateX(90deg)}
+.art3d .edge.b{left:0;right:0;bottom:0;height:22px;transform-origin:center bottom;transform:rotateX(-90deg);background:#bfbbb2}
+/* brillo que sigue al giro */
+.art3d .sheen{
+  position:absolute;inset:0;transform:translateZ(12px);pointer-events:none;
+  background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.32) 50%, transparent 70%);
+  background-size:300% 300%;mix-blend-mode:soft-light;
+}
+.stage-hint{
+  position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.stage-controls{display:flex;gap:10px;justify-content:center;margin-top:26px}
+.stage-controls button{
+  width:42px;height:42px;border:1px solid var(--line);border-radius:50%;
+  background:var(--surface);font-size:16px;display:grid;place-items:center;transition:all .2s;
+}
+.stage-controls button:hover{border-color:var(--ink)}
+
+/* info de producto */
+.p-collection{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.p-title{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:10px 0 6px}
+.p-price{font-size:20px;margin-bottom:22px}
+.p-desc{color:var(--ink-soft);font-size:15px;line-height:1.65;margin-bottom:26px;max-width:46ch}
+.unique-note{
+  display:flex;gap:12px;align-items:center;
+  border:1px solid var(--line);border-left:3px solid var(--accent);
+  background:var(--surface);padding:14px 16px;font-size:13.5px;line-height:1.5;
+  color:var(--ink-soft);margin-bottom:26px;
+}
+.unique-note b{color:var(--ink)}
+.specs{list-style:none;font-size:13.5px;color:var(--ink-soft);display:grid;gap:8px;margin-bottom:30px}
+.specs li{display:flex;gap:8px}
+.specs li::before{content:"—";color:var(--accent)}
+.btn-buy{
+  display:block;width:100%;padding:17px;text-align:center;
+  background:var(--ink);color:var(--bg);font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;font-size:13px;transition:background .2s;border:none;
+}
+.btn-buy:hover{background:var(--accent)}
+
+/* variantes (solo prints) */
+.variants{margin-bottom:26px}
+.variants .label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px}
+.pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{
+  padding:10px 18px;border:1px solid var(--line);font-size:13.5px;
+  background:var(--surface);transition:all .15s;
+}
+.pill.sel{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.thumbs{display:flex;gap:10px;justify-content:center;margin-top:22px}
+.thumbs button{width:58px;height:58px;border:1px solid var(--line);padding:4px;background:var(--surface);display:grid;place-items:center}
+.thumbs button.sel{border-color:var(--accent)}
+.thumbs img{max-width:100%;max-height:100%}
+
+footer{
+  border-top:1px solid var(--line);padding:34px 24px;text-align:center;
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+}
+footer b{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span class="mark">S∆RK</span>
+      <span class="pew1">PEW1</span>
+    </a>
+    <nav class="main">
+      <a href="#">Obras originales</a>
+      <a href="#">Prints</a>
+      <a href="#">Sobre el artista</a>
+    </nav>
+    <div class="header-icons"><span>⌕</span><span>◌</span><span>▣</span></div>
+  </div>
+</header>
+
+<div class="demo-nav">
+  <button class="active" data-panel="p-grid">1 · Tarjetas limpias</button>
+  <button data-panel="p-original">2 · Obra original — visor 3D</button>
+  <button data-panel="p-print">3 · Print — con variantes</button>
+</div>
+
+<!-- ============ PANEL 1: tarjetas ============ -->
+<section class="panel active" id="p-grid">
+  <span class="tag-idea">Idea 2 · Tarjetas de producto limpias</span>
+  <h2>Colección — Obras originales</h2>
+  <p class="sub">Las imágenes se muestran completas (sin recortes), sin marco y sin sombra.
+  El protagonismo es de la obra. Al pasar el cursor: zoom sutil y subrayado en acento.
+  Usa el interruptor para comparar con el estilo actual.</p>
+  <div class="toggle-row">
+    <div class="switch" id="styleSwitch" role="switch" aria-checked="false"></div>
+    <span id="switchLabel">Mostrando: <b>estilo nuevo</b> (sin marco · sin sombra · imagen completa)</span>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<!-- ============ PANEL 2: obra original + visor 3D ============ -->
+<section class="panel" id="p-original">
+  <span class="tag-idea">Idea 1 · Visor 3D — modo «obra original» (sin variantes)</span>
+  <div class="product-layout">
+    <div>
+      <div class="stage" id="stageOriginal">
+        <div class="floor-shadow"></div>
+        <div class="art3d">
+          <div class="edge t"></div><div class="edge b"></div>
+          <div class="edge l"></div><div class="edge r"></div>
+          <div class="face"><img alt="Obra original"></div>
+          <div class="sheen"></div>
+        </div>
+        <div class="stage-hint">↔ Arrastra para girar · doble toque para acercar</div>
+      </div>
+      <div class="stage-controls">
+        <button data-act="reset" title="Centrar">⟲</button>
+        <button data-act="zoom" title="Zoom">＋</button>
+        <button data-act="spin" title="Giro automático">▶</button>
+      </div>
+    </div>
+    <div>
+      <div class="p-collection">Obras originales</div>
+      <h1 class="p-title">NEBLINA Nº7</h1>
+      <div class="p-price">1.200,00 €</div>
+      <p class="p-desc">Técnica mixta y aerosol sobre lienzo. Pieza única firmada.
+      El visor permite apreciar el lienzo en perspectiva: los cantos pintados,
+      el brillo del barniz y la textura según el ángulo.</p>
+      <div class="unique-note">
+        <span style="font-size:20px">✦</span>
+        <span><b>Pieza única.</b> Las obras originales no tienen variaciones:
+        el visor sustituye al selector de opciones y ocupa todo el espacio de la galería.</span>
+      </div>
+      <ul class="specs">
+        <li>100 × 81 cm · bastidor 4 cm</li>
+        <li>Firmada y con certificado de autenticidad</li>
+        <li>Envío protegido con seguro incluido</li>
+      </ul>
+      <button class="btn-buy">Adquirir obra</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PANEL 3: print con variantes ============ -->
+<section class="panel" id="p-print">
+  <span class="tag-idea">Idea 1 · Visor 3D — modo «print» (con variantes)</span>
+  <div class="product-layout">
+    <div>
+      <div class="stage" id="stagePrint">
+        <div class="floor-shadow"></div>
+        <div class="art3d">
+          <div class="edge t"></div><div class="edge b"></div>
+          <div class="edge l"></div><div class="edge r"></div>
+          <div class="face"><img alt="Print"></div>
+          <div class="sheen"></div>
+        </div>
+        <div class="stage-hint">↔ Arrastra para girar</div>
+      </div>
+      <div class="thumbs" id="printThumbs"></div>
+    </div>
+    <div>
+      <div class="p-collection">Prints · Edición limitada</div>
+      <h1 class="p-title">VANDAL BLOOM</h1>
+      <div class="p-price" id="printPrice">85,00 €</div>
+      <p class="p-desc">Giclée sobre papel de algodón 310 g. Edición de 50,
+      numerada y firmada a mano. En productos con variantes el visor convive
+      con el selector: al cambiar de tamaño, el lienzo 3D se redimensiona en proporción real.</p>
+      <div class="variants">
+        <div class="label">Tamaño</div>
+        <div class="pills" id="sizePills">
+          <button class="pill sel" data-price="85,00 €" data-scale="0.72">30 × 40 cm</button>
+          <button class="pill" data-price="140,00 €" data-scale="0.88">50 × 70 cm</button>
+          <button class="pill" data-price="210,00 €" data-scale="1">70 × 100 cm</button>
+        </div>
+      </div>
+      <button class="btn-buy">Añadir al carrito</button>
+    </div>
+  </div>
+</section>
+
+<footer>Maqueta de previsualización — S∆RK <b>PEW1</b> · sin conexión a la tienda en vivo</footer>
+
+<script>
+/* ---------- obras placeholder (SVG generadas; se sustituirán por tus fotos reales) ---------- */
+function makeArt(seed, w, h){
+  function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  const hues = [8, 16, 36, 200, 248, 340];
+  const base = hues[Math.floor(rnd()*hues.length)];
+  let shapes = "";
+  for(let i=0;i<7;i++){
+    const hue=(base + rnd()*70 - 35 + 360) % 360, sat=55+rnd()*40, lig=28+rnd()*48;
+    const cx=rnd()*w, cy=rnd()*h, r=w*(0.12+rnd()*0.3);
+    if(rnd()<0.5){
+      shapes += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="hsl(${hue} ${sat}% ${lig}%)" opacity="${0.55+rnd()*0.4}"/>`;
+    } else {
+      const x2=cx+(rnd()-0.5)*w, y2=cy+(rnd()-0.5)*h, x3=rnd()*w, y3=rnd()*h;
+      shapes += `<path d="M${cx} ${cy} Q ${x3} ${y3} ${x2} ${y2}" stroke="hsl(${hue} ${sat}% ${lig}%)" stroke-width="${4+rnd()*22}" fill="none" stroke-linecap="round" opacity="${0.6+rnd()*0.4}"/>`;
+    }
+  }
+  const drips = Array.from({length:4},()=> {
+    const x=rnd()*w, y=rnd()*h*0.6, len=20+rnd()*h*0.3;
+    return `<rect x="${x}" y="${y}" width="3" height="${len}" fill="hsl(${base} 30% 20%)" opacity="0.5"/>`;
+  }).join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+    <rect width="${w}" height="${h}" fill="hsl(${base} 18% 92%)"/>${shapes}${drips}
+    <text x="${w-14}" y="${h-12}" text-anchor="end" font-family="Helvetica" font-size="13" font-weight="bold" fill="rgba(0,0,0,.55)">SARK PEW1</text>
+  </svg>`;
+  return "data:image/svg+xml," + encodeURIComponent(svg);
+}
+
+/* ---------- panel 1: grid con proporciones variadas (demuestra el no-recorte) ---------- */
+const works = [
+  {t:"NEBLINA Nº7",    p:"1.200 €", w:400, h:500, badge:"Original único", seed:11},
+  {t:"VANDAL BLOOM",   p:"85 €",    w:400, h:560, badge:"Print · ed. 50", seed:23},
+  {t:"RUIDO BLANCO",   p:"950 €",   w:560, h:400, badge:"Original único", seed:37},
+  {t:"PEW SERIES I",   p:"720 €",   w:430, h:430, badge:"Original único", seed:51},
+  {t:"CICATRIZ AZUL",  p:"1.450 €", w:380, h:600, badge:"Original único", seed:67},
+  {t:"BARRIO SUR",     p:"95 €",    w:600 ,h:420, badge:"Print · ed. 30", seed:83},
+];
+const grid = document.getElementById("grid");
+works.forEach(o=>{
+  const card = document.createElement("article");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="card-media"><img src="${makeArt(o.seed,o.w,o.h)}" alt="${o.t}"></div>
+    <div class="card-info">
+      <div class="card-title">${o.t}</div>
+      <div class="card-meta"><span class="card-price">${o.p}</span><span class="badge">${o.badge}</span></div>
+    </div>`;
+  grid.appendChild(card);
+});
+
+const sw = document.getElementById("styleSwitch"), swLabel = document.getElementById("switchLabel");
+sw.addEventListener("click", ()=>{
+  const on = sw.classList.toggle("on");
+  grid.classList.toggle("old-style", on);
+  sw.setAttribute("aria-checked", on);
+  swLabel.innerHTML = on
+    ? "Mostrando: <b>estilo actual</b> (marco + sombra + imagen recortada)"
+    : "Mostrando: <b>estilo nuevo</b> (sin marco · sin sombra · imagen completa)";
+});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".demo-nav button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".demo-nav button").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    document.getElementById(b.dataset.panel).classList.add("active");
+    window.scrollTo({top:0});
+  });
+});
+
+/* ---------- visor 3D: arrastrar para girar, inercia, balanceo en reposo ---------- */
+function viewer3D(stageId, imgSrc){
+  const stage = document.getElementById(stageId);
+  const art = stage.querySelector(".art3d");
+  const img = stage.querySelector(".face img");
+  const sheen = stage.querySelector(".sheen");
+  const shadow = stage.querySelector(".floor-shadow");
+  img.src = imgSrc;
+
+  let rx=-4, ry=18, vx=0, vy=0, zoom=1, scale=1, dragging=false, autoSpin=false, idle=true, t=0;
+  let lastX=0, lastY=0;
+
+  function render(){
+    art.style.transform = `scale(${zoom*scale}) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    sheen.style.backgroundPosition = `${50 - ry*1.6}% ${50 - rx*2}%`;
+    const k = Math.min(Math.abs(ry)/40, 1);
+    shadow.style.transform = `translateX(calc(-50% + ${ry*1.2}px)) scaleX(${1-k*0.25})`;
+    shadow.style.opacity = 0.9 - k*0.3;
+  }
+  function loop(){
+    t += 0.016;
+    if(autoSpin && !dragging){ ry += 0.45; }
+    else if(idle && !dragging){ ry += Math.sin(t*0.7)*0.05; rx += Math.cos(t*0.5)*0.02; }
+    if(!dragging){
+      ry += vx; rx += vy; vx *= 0.94; vy *= 0.94;
+      if(!autoSpin){ ry = Math.max(-58, Math.min(58, ry)); rx = Math.max(-26, Math.min(26, rx)); }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+  stage.addEventListener("pointerdown", e=>{
+    dragging=true; idle=false; autoSpin=false; lastX=e.clientX; lastY=e.clientY;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", e=>{
+    if(!dragging) return;
+    const dx=e.clientX-lastX, dy=e.clientY-lastY;
+    ry = Math.max(-58, Math.min(58, ry + dx*0.4));
+    rx = Math.max(-26, Math.min(26, rx - dy*0.3));
+    vx = dx*0.08; vy = -dy*0.06;
+    lastX=e.clientX; lastY=e.clientY;
+  });
+  ["pointerup","pointercancel"].forEach(ev=> stage.addEventListener(ev, ()=>{ dragging=false; }));
+  stage.addEventListener("dblclick", ()=>{ zoom = zoom===1 ? 1.6 : 1; });
+
+  const controls = stage.parentElement.querySelector(".stage-controls");
+  if(controls) controls.addEventListener("click", e=>{
+    const act = e.target.closest("button")?.dataset.act;
+    if(act==="reset"){ rx=-4; ry=18; zoom=1; vx=vy=0; autoSpin=false; }
+    if(act==="zoom"){ zoom = zoom===1 ? 1.6 : 1; }
+    if(act==="spin"){ autoSpin = !autoSpin; }
+  });
+  loop();
+  return { setScale(s){ scale = s; } };
+}
+
+viewer3D("stageOriginal", makeArt(11, 480, 390));   /* obra original: sin variantes */
+const printViewer = viewer3D("stagePrint", makeArt(23, 400, 560));
+
+/* ---------- panel 3: variantes del print ---------- */
+const pills = document.getElementById("sizePills");
+pills.addEventListener("click", e=>{
+  const b = e.target.closest(".pill"); if(!b) return;
+  pills.querySelectorAll(".pill").forEach(x=>x.classList.remove("sel"));
+  b.classList.add("sel");
+  document.getElementById("printPrice").textContent = b.dataset.price;
+  printViewer.setScale(parseFloat(b.dataset.scale));
+});
+pills.querySelector(".pill.sel").click();
+
+/* miniaturas del print (vistas alternativas) */
+const thumbs = document.getElementById("printThumbs");
+[23, 24, 25].forEach((s,i)=>{
+  const src = makeArt(s, 400, 560);
+  const b = document.createElement("button");
+  if(i===0) b.classList.add("sel");
+  b.innerHTML = `<img src="${src}" alt="vista ${i+1}">`;
+  b.addEventListener("click", ()=>{
+    thumbs.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));
+    b.classList.add("sel");
+    document.querySelector("#stagePrint .face img").src = src;
+  });
+  thumbs.appendChild(b);
+});
+</script>
+</body>
+</html>
